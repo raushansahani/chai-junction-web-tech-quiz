@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chai Junction • Web Technologies (BCSE-012) Interactive Quiz</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  .flip-scene { perspective: 1000px; }
+  .flip-card {
+    position: relative;
+    width: 100%;
+    min-height: 270px;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+  .flip-card.is-flipped { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .flip-back { transform: rotateY(180deg); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+</style>
+<style>
+  :root {
+    --background: #0b1020;
+    --content: #111830;
+    --card: #161f3d;
+    --border: rgba(148, 163, 184, 0.25);
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --code-foreground: #7dd3fc;
+    --primary: #38bdf8;
+    --primary-foreground: #06101f;
+    --accent: #1e293b;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --error: #fb7185;
+  }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Devanagari', sans-serif; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root.light {
+    --background: #f8fafc;
+    --content: #f1f5f9;
+    --card: #ffffff;
+    --border: rgba(15, 23, 42, 0.14);
+    --foreground: #0f172a;
+    --muted-foreground: #475569;
+    --code-foreground: #0369a1;
+    --primary: #0284c7;
+    --primary-foreground: #ffffff;
+    --accent: #e0f2fe;
+    --success: #059669;
+    --warning: #d97706;
+    --error: #e11d48;
+  }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-full p-0 m-0">
+  <div class="max-w-4xl mx-auto px-4 py-5 sm:py-7 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+            ☕ Chai Junction • BCSE-012
+          </span>
+          <span class="text-xs text-[var(--muted-foreground)] font-medium">Units 1–4 • Exam ★ Ready</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight" id="app-title">Web Technologies Interactive Quiz</h1>
+        <p class="text-sm text-[var(--muted-foreground)]" id="app-subtitle">Learn every complex term with Hindi/English analogies, flashcards & live CSS labs.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href="https://drive.google.com/file/d/1Sjo1DvYe6ds30Gsef8nq4hS3Btk2yCz-/view" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold hover:opacity-90 transition no-underline" style="color: var(--foreground);">
+          🎬 Video
+        </a>
+        <button id="theme-toggle" title="Toggle theme" class="px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+          ☀️
+        </button>
+        <button id="lang-toggle" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+          🌐 Hinglish / हिन्दी
+        </button>
+        <div class="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold tabular-nums flex items-center gap-2">
+          <span id="hud-streak">🔥 0</span>
+          <span class="text-[var(--border)]">|</span>
+          <span id="hud-xp">⭐ 0 XP</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mode Switcher -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Mode switcher">
+      <button data-mode="quiz" class="mode-btn shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer">
+        ⚡ Quiz Mode
+      </button>
+      <button data-mode="flash" class="mode-btn shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer">
+        🃏 Flashcards
+      </button>
+      <button data-mode="labs" class="mode-btn shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer">
+        🛠️ Mini Labs (CSS)
+      </button>
+    </nav>
+
+    <!-- Unit Filters (shared for Quiz + Flashcards) -->
+    <div id="filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <button data-unit="all" class="unit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">All Units (28)</button>
+      <button data-unit="star" class="unit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">★ Exam Stars</button>
+      <button data-unit="1" class="unit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">Unit 1: Internet</button>
+      <button data-unit="2" class="unit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">Unit 2: HTML</button>
+      <button data-unit="3" class="unit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">Unit 3: HTML5</button>
+      <button data-unit="4" class="unit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">Unit 4: CSS</button>
+    </div>
+
+    <!-- QUIZ MODE -->
+    <section id="panel-quiz" class="space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-medium">
+            <span id="q-meta">Question 1 of 28</span>
+            <span id="q-score" class="tabular-nums">Score: 0 / 0</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--content)] overflow-hidden border border-[var(--border)]">
+            <div id="q-progress" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 4%"></div>
+          </div>
+        </div>
+
+        <div id="quiz-body" class="space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-unit-badge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">Unit 1</span>
+            <span id="q-star-badge" class="hidden px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--warning)] text-[var(--background)]">★ Previous Paper</span>
+            <span id="q-qref" class="text-xs text-[var(--muted-foreground)] font-mono">Q1</span>
+          </div>
+
+          <h2 id="q-text" class="text-lg sm:text-xl font-bold leading-snug"></h2>
+          <pre id="q-code" class="hidden bg-[var(--content)] border border-[var(--border)] rounded-xl p-3.5 text-xs sm:text-sm overflow-x-auto text-[var(--code-foreground)]"><code></code></pre>
+
+          <div id="q-options" class="grid grid-cols-1 gap-2.5 pt-1"></div>
+
+          <!-- Explanation Box -->
+          <div id="q-feedback" class="hidden rounded-xl border p-4 space-y-2.5">
+            <div class="flex items-center gap-2 font-bold text-sm" id="fb-title"></div>
+            <p class="text-sm leading-relaxed" id="fb-explain"></p>
+            <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3 text-xs sm:text-sm leading-relaxed">
+              <span class="font-bold">☕ Chai Junction Analogy:</span> <span id="fb-analogy"></span>
+            </div>
+            <pre id="fb-code" class="hidden bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 text-xs overflow-x-auto text-[var(--code-foreground)]"><code></code></pre>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border)]">
+            <button id="q-hint-btn" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+              💡 Show Analogy Hint
+            </button>
+            <button id="q-next-btn" class="hidden px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold hover:opacity-90 transition cursor-pointer">
+              Next Question →
+            </button>
+          </div>
+          <div id="q-hint-box" class="hidden rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 text-xs sm:text-sm text-[var(--muted-foreground)]"></div>
+        </div>
+
+        <!-- Quiz Complete Summary -->
+        <div id="quiz-summary" class="hidden text-center py-4 space-y-5">
+          <div class="text-4xl" id="sum-emoji">🎉</div>
+          <div class="space-y-1">
+            <h2 class="text-2xl font-bold" id="sum-title">Awesome Work!</h2>
+            <p class="text-sm text-[var(--muted-foreground)]" id="sum-subtitle"></p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left" id="sum-units"></div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button id="retry-wrong-btn" class="hidden px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-semibold hover:opacity-90 transition cursor-pointer">
+              🔁 Retry Missed Questions
+            </button>
+            <button id="restart-quiz-btn" class="px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold hover:opacity-90 transition cursor-pointer">
+              🔄 Restart Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS MODE -->
+    <section id="panel-flash" class="hidden space-y-4">
+      <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] px-1">
+        <span id="fc-counter">Card 1 / 28</span>
+        <span id="fc-mastered" class="font-semibold text-[var(--success)]">✓ 0 Mastered</span>
+      </div>
+
+      <div class="flip-scene">
+        <div id="flip-card" class="flip-card">
+          <!-- Front -->
+          <div class="flip-face bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-6 sm:p-8 text-center space-y-3 shadow-sm">
+            <div class="flex items-center justify-center gap-2">
+              <span id="fc-unit" class="px-2.5 py-0.5 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">Unit 1</span>
+              <span id="fc-star" class="hidden px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--warning)] text-[var(--background)]">★ Exam</span>
+            </div>
+            <h2 id="fc-front-q" class="text-xl sm:text-2xl font-bold leading-snug max-w-2xl mx-auto"></h2>
+            <p class="text-xs text-[var(--muted-foreground)] pt-2">Tap / Click card to flip for answer & Chai Junction analogy ↻</p>
+          </div>
+          <!-- Back -->
+          <div class="flip-face flip-back bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-5 sm:p-7 space-y-3 overflow-y-auto">
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Answer & Connecting Example</div>
+            <p id="fc-back-ans" class="text-sm sm:text-base font-semibold leading-relaxed"></p>
+            <div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3 text-xs sm:text-sm leading-relaxed">
+              <span class="font-bold">☕ Chai Junction:</span> <span id="fc-back-analogy"></span>
+            </div>
+            <pre id="fc-back-code" class="hidden bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 text-xs overflow-x-auto text-[var(--code-foreground)]"><code></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="fc-prev" class="px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold hover:opacity-90 cursor-pointer">← Prev</button>
+        <div class="flex items-center gap-2">
+          <button id="fc-review" class="px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm font-semibold cursor-pointer">Still Learning</button>
+          <button id="fc-know" class="px-4 py-2 rounded-xl bg-[var(--success)] text-[var(--background)] text-xs sm:text-sm font-bold cursor-pointer">✓ Know It</button>
+        </div>
+        <button id="fc-next" class="px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold hover:opacity-90 cursor-pointer">Next →</button>
+      </div>
+    </section>
+
+    <!-- MINI LABS MODE -->
+    <section id="panel-labs" class="hidden space-y-5">
+      <!-- Lab 1: CSS Box Model Playground -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">🎁 Live CSS Box Model & Margin TRouBLe Lab</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Unit 4 • Q35 & Q42 ★ — Slide to feel Content, Padding, Border & Margin live!</p>
+          </div>
+          <button id="bm-preset" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Load Exam Q35 Preset</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 flex items-center justify-center min-h-[260px] overflow-auto">
+            <div id="bm-margin" class="rounded-lg border-2 border-dashed border-[var(--error)] transition-all" style="padding: 16px;">
+              <div class="text-xs font-bold text-[var(--error)] text-center mb-1" id="bm-margin-lbl">margin</div>
+              <div id="bm-border" class="rounded-md border-[var(--warning)] transition-all" style="border-style: solid; border-width: 4px; padding: 0;">
+                <div id="bm-padding" class="rounded-sm bg-[var(--success)]/20 border border-dashed border-[var(--success)] transition-all" style="padding: 18px;">
+                  <div class="rounded bg-[var(--primary)] text-[var(--primary-foreground)] px-4 py-3 text-center text-sm font-bold whitespace-nowrap">
+                    ☕ Chai Content
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <label class="space-y-1">
+                <span class="font-semibold flex justify-between"><span>Padding</span><span id="v-pad" class="font-mono">18px</span></span>
+                <input id="s-pad" type="range" min="4" max="36" value="18" class="w-full accent-[var(--success)]">
+              </label>
+              <label class="space-y-1">
+                <span class="font-semibold flex justify-between"><span>Border</span><span id="v-brd" class="font-mono">4px</span></span>
+                <input id="s-brd" type="range" min="1" max="14" value="4" class="w-full accent-[var(--warning)]">
+              </label>
+              <label class="space-y-1">
+                <span class="font-semibold flex justify-between"><span>Top (12 बजे)</span><span id="v-mt" class="font-mono">16px</span></span>
+                <input id="s-mt" type="range" min="0" max="44" value="16" class="w-full accent-[var(--error)]">
+              </label>
+              <label class="space-y-1">
+                <span class="font-semibold flex justify-between"><span>Right (3 बजे)</span><span id="v-mr" class="font-mono">24px</span></span>
+                <input id="s-mr" type="range" min="0" max="44" value="24" class="w-full accent-[var(--error)]">
+              </label>
+              <label class="space-y-1">
+                <span class="font-semibold flex justify-between"><span>Bottom (6 बजे)</span><span id="v-mb" class="font-mono">28px</span></span>
+                <input id="s-mb" type="range" min="0" max="44" value="28" class="w-full accent-[var(--error)]">
+              </label>
+              <label class="space-y-1">
+                <span class="font-semibold flex justify-between"><span>Left (9 बजे)</span><span id="v-ml" class="font-mono">20px</span></span>
+                <input id="s-ml" type="range" min="0" max="44" value="20" class="w-full accent-[var(--error)]">
+              </label>
+            </div>
+            <pre class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 text-xs overflow-x-auto text-[var(--code-foreground)]"><code id="bm-code"></code></pre>
+            <p class="text-xs text-[var(--muted-foreground)]" id="bm-hint">Clockwise trick: <strong>T</strong>op → <strong>R</strong>ight → <strong>B</strong>ottom → <strong>L</strong>eft (TRouBLe!)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 2: CSS Specificity Duel -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold">🏆 CSS Specificity Duel Simulator</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Unit 4 • Q68 ★ — Toggle rules targeting the same <code>&lt;p id="intro" class="note"&gt;</code> and watch who wins!</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="spec-toggles"></div>
+
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="text-xs text-[var(--muted-foreground)] font-semibold mb-1">Live Output Preview</div>
+            <div id="spec-preview" class="text-lg font-bold">Masala Chai is ready!</div>
+          </div>
+          <div class="text-xs sm:text-right space-y-0.5">
+            <div class="text-[var(--muted-foreground)]">Winning Rule</div>
+            <div id="spec-winner" class="font-bold font-mono"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pt-2 pb-4">
+      Made from <strong>Fundamentals of Web Technologies (BCSE-012)</strong> • Tip: Use keyboard keys <code>1–4</code> to answer & <code>Enter</code> for Next!
+    </footer>
+  </div>
+
+<script>
+const QUESTIONS = [
+  // ---------------- UNIT 1 ----------------
+  {
+    id: 1, unit: 1, ref: "Q1 ★", star: true,
+    q_en: "What is HTTP primarily used for on the web?",
+    q_hi: "वेब पर HTTP का मुख्य काम क्या होता है?",
+    opts_en: [
+      "Request-response protocol to transfer web pages between browser & server",
+      "A language used to paint colors and fonts on a webpage",
+      "A hardware device that supplies electricity to routers",
+      "A database used to store offline songs and movies"
+    ],
+    opts_hi: [
+      "ब्राउज़र और सर्वर के बीच वेब पेज ट्रांसफ़र करने वाला Request-Response प्रोटोकॉल",
+      "वेबपेज पर रंग और फ़ॉन्ट सजाने की भाषा",
+      "राउटर को बिजली देने वाला हार्डवेयर",
+      "गाने और फ़िल्में सेव करने वाला डेटाबेस"
+    ],
+    ans: 0,
+    exp_en: "HTTP (HyperText Transfer Protocol) is the stateless request-response protocol used by browsers and web servers to exchange web pages.",
+    exp_hi: "HTTP (HyperText Transfer Protocol) एक Stateless Request-Response प्रोटोकॉल है, जिससे ब्राउज़र और सर्वर वेब पेज का आदान-प्रदान करते हैं।",
+    ana_en: "HTTP is the waiter's language at Chai Junction—carrying your order to the kitchen and bringing the response back (and forgetting your previous order!).",
+    ana_hi: "HTTP चाय जंक्शन के वेटर की भाषा है — आपका ऑर्डर किचन तक ले जाता है और जवाब वापस लाता है (Stateless = हर ऑर्डर नया मानता है!)।"
+  },
+  {
+    id: 2, unit: 1, ref: "Q3 ★", star: true,
+    q_en: "What happened to Microsoft Internet Explorer in 2022?",
+    q_hi: "2022 में Microsoft Internet Explorer के साथ क्या हुआ?",
+    opts_en: [
+      "It became the default browser on iPhones",
+      "It was retired and replaced by Microsoft Edge",
+      "It was renamed to Mozilla Firefox",
+      "It was converted into a web server"
+    ],
+    opts_hi: [
+      "ये iPhone का डिफ़ॉल्ट ब्राउज़र बन गया",
+      "इसे रिटायर कर दिया गया और Microsoft Edge ने इसकी जगह ली",
+      "इसका नाम बदलकर Mozilla Firefox कर दिया गया",
+      "इसे वेब सर्वर में बदल दिया गया"
+    ],
+    ans: 1,
+    exp_en: "Internet Explorer was Microsoft's web browser used to request and display pages; it was retired in 2022 and replaced by Microsoft Edge.",
+    exp_hi: "Internet Explorer Microsoft का पुराना वेब ब्राउज़र था। इसे 2022 में रिटायर करके Microsoft Edge से बदल दिया गया।",
+    ana_en: "Think of IE as your old slow car—still remember Chrome, Firefox, Edge, Safari, and Opera as the popular cars on the Internet highway!",
+    ana_hi: "पुराने इंटरनेट एक्सप्लोरर को एक पुरानी कार मान लो — अब Chrome, Firefox, Edge, Safari और Opera आधुनिक कारें हैं!"
+  },
+  {
+    id: 3, unit: 1, ref: "Q9", star: false,
+    q_en: "What is the key difference between the Internet and the WWW?",
+    q_hi: "Internet और WWW (World Wide Web) में मुख्य अंतर क्या है?",
+    opts_en: [
+      "They are exactly the same thing",
+      "Internet is a web browser; WWW is a Wi-Fi router",
+      "Internet is the physical network of networks; WWW is a service of linked pages running on it",
+      "WWW was invented in 1969; Internet in 1998"
+    ],
+    opts_hi: [
+      "दोनों बिल्कुल एक ही चीज़ हैं",
+      "Internet एक ब्राउज़र है; WWW एक Wi-Fi राउटर है",
+      "Internet असली हार्डवेयर नेटवर्क (सड़कें) है; WWW उस पर चलने वाली वेब पेजों की सेवा है",
+      "WWW 1969 में बना और Internet 1998 में"
+    ],
+    ans: 2,
+    exp_en: "The Internet is the global physical network using TCP/IP (started with ARPANET in 1969). The WWW is the linked pages service invented by Tim Berners-Lee in 1989 at CERN.",
+    exp_hi: "Internet TCP/IP से जुड़े कंप्यूटरों का भौतिक नेटवर्क है (1969 ARPANET)। WWW उन पर चलने वाली वेब पेजों की सेवा है (Tim Berners-Lee, 1989 CERN)।",
+    ana_en: "Internet = the actual roads and cables. WWW = the giant shopping mall sitting on those roads!",
+    ana_hi: "Internet = शहर की असली सड़कें और तार। WWW = उन सड़कों पर बना ऑनलाइन शॉपिंग मॉल!"
+  },
+  {
+    id: 4, unit: 1, ref: "Q10 ★", star: true,
+    q_en: "Which pair correctly compares HTTP and HTTPS?",
+    q_hi: "HTTP और HTTPS की सही तुलना कौन-सी है?",
+    opts_en: [
+      "HTTP: Port 443 encrypted • HTTPS: Port 80 plain text",
+      "HTTP: Port 80 plain text • HTTPS: Port 443 encrypted with SSL/TLS",
+      "Both use Port 80 with zero security",
+      "HTTPS is only for static offline websites"
+    ],
+    opts_hi: [
+      "HTTP: Port 443 सुरक्षित • HTTPS: Port 80 खुला टेक्स्ट",
+      "HTTP: Port 80 खुला टेक्स्ट • HTTPS: Port 443 SSL/TLS से Encrypted",
+      "दोनों Port 80 बिना सुरक्षा के यूज़ करते हैं",
+      "HTTPS सिर्फ़ ऑफ़लाइन वेबसाइट के लिए है"
+    ],
+    ans: 1,
+    exp_en: "HTTP sends plain text on Port 80. HTTPS adds SSL/TLS encryption on Port 443 so passwords and payments stay safe.",
+    exp_hi: "HTTP Port 80 पर सादा टेक्स्ट भेजता है। HTTPS Port 443 पर SSL/TLS से डेटा को Encrypt करके सुरक्षित बनाता है।",
+    ana_en: "HTTP is sending your ATM PIN on an open postcard. HTTPS is locking it inside an armored safe! (S = Secure)",
+    ana_hi: "HTTP = खुले पोस्टकार्ड पर पासवर्ड लिखना। HTTPS = ताले वाली बख्तरबंद तिजोरी में भेजना!"
+  },
+  {
+    id: 5, unit: 1, ref: "Q46", star: false,
+    q_en: "In HTTP communication, what does status code '404' and '500' mean?",
+    q_hi: "HTTP स्टेटस कोड '404' और '500' का क्या मतलब होता है?",
+    opts_en: [
+      "404 = Success, 500 = Moved permanently",
+      "404 = Not Found, 500 = Server Error",
+      "404 = Encrypted, 500 = Deleted",
+      "404 = Fast page, 500 = Slow Wi-Fi"
+    ],
+    opts_hi: [
+      "404 = सफल, 500 = पेज शिफ्ट हुआ",
+      "404 = Not Found (नहीं मिला), 500 = Server Error (सर्वर गड़बड़)",
+      "404 = सुरक्षित, 500 = डिलीट हुआ",
+      "404 = तेज़ पेज, 500 = धीमा नेट"
+    ],
+    ans: 1,
+    exp_en: "200 = OK, 301 = Moved permanently, 404 = Not Found, and 500 = Internal Server Error.",
+    exp_hi: "200 OK = सफल, 301 Moved = नई जगह शिफ्ट, 404 = नहीं मिला, 500 = सर्वर के अंदर गड़बड़।",
+    ana_en: "404 = 'Sorry, that dish isn't on our Chai Junction menu!' 500 = 'Oops, the kitchen stove broke down!'",
+    ana_hi: "404 = 'भैया, ये डिश मेन्यू में नहीं है!' 500 = 'अरे, किचन में गैस ख़त्म हो गई!'"
+  },
+  {
+    id: 6, unit: 1, ref: "Q46", star: false,
+    q_en: "Which component converts a domain name like chaijunction.com into an IP address?",
+    q_hi: "chaijunction.com जैसे डोमेन नाम को IP पते में कौन बदलता है?",
+    opts_en: ["ISP", "DNS", "CSS", "URL"],
+    opts_hi: ["ISP", "DNS", "CSS", "URL"],
+    ans: 1,
+    exp_en: "DNS (Domain Name System) translates human-readable domain names into numerical IP addresses so the browser can connect to the server.",
+    exp_hi: "DNS (Domain Name System) आसान नामों को कंप्यूटर वाले IP नंबर में बदलता है।",
+    ana_en: "DNS is your phone's contact book—you tap 'Chai Junction' and it dials the actual number!",
+    ana_hi: "DNS आपके फ़ोन की कॉन्टैक्ट बुक है — आप नाम चुनते हैं और वो असली नंबर मिला देता है!"
+  },
+  {
+    id: 7, unit: 1, ref: "Q47", star: false,
+    q_en: "What is the correct order of how a Search Engine works?",
+    q_hi: "Search Engine के काम करने का सही क्रम क्या है?",
+    opts_en: [
+      "Ranking → Indexing → Crawling",
+      "Indexing → Crawling → Ranking",
+      "Crawling → Indexing → Ranking",
+      "Deleting → Uploading → Styling"
+    ],
+    opts_hi: [
+      "Ranking → Indexing → Crawling",
+      "Indexing → Crawling → Ranking",
+      "Crawling → Indexing → Ranking",
+      "Deleting → Uploading → Styling"
+    ],
+    ans: 2,
+    exp_en: "Search engines first Crawl pages with bots, then Index (store & organize) them, and finally Rank results by relevance.",
+    exp_hi: "पहले बॉट्स पेज घूमते हैं (Crawling), फिर अलमारी में सजाते हैं (Indexing), और सही जवाब ऊपर रखते हैं (Ranking)।",
+    ana_en: "Bees collect nectar (Crawling) → Librarian shelves the books (Indexing) → Best book handed to you first (Ranking)!",
+    ana_hi: "मधुमक्खियाँ फूल घूमती हैं (Crawling) → लाइब्रेरी में सजाना (Indexing) → बेस्ट जवाब सबसे ऊपर (Ranking)!"
+  },
+  {
+    id: 8, unit: 1, ref: "Q48 ★", star: true,
+    q_en: "Which feature is true for Web-casting compared to Traditional Broadcasting?",
+    q_hi: "Traditional Broadcasting की तुलना में Web-casting के बारे में क्या सही है?",
+    opts_en: [
+      "Limited local reach and strictly one-way",
+      "Worldwide reach, live or on-demand, with chat/polls interaction",
+      "Only works on old FM radio sets",
+      "Costs much more than satellite TV"
+    ],
+    opts_hi: [
+      "सिर्फ़ सीमित इलाक़ा और एक-तरफ़ा बातचीत",
+      "दुनिया भर में पहुँच, Live या On-demand, और Chat/Polls से बातचीत",
+      "सिर्फ़ पुराने रेडियो पर चलता है",
+      "सैटेलाइट TV से कहीं ज़्यादा महंगा"
+    ],
+    ans: 1,
+    exp_en: "Web-casting sends audio/video over the Internet worldwide (Live, On-demand, or Push alerts), at lower cost with two-way interaction.",
+    exp_hi: "Web-casting इंटरनेट से पूरी दुनिया में ऑडियो/वीडियो भेजता है (Live, On-demand, Push), कम खर्च और दो-तरफ़ा चैट के साथ!",
+    ana_en: "Traditional TV = street loudspeaker (one-way, local). Web-casting = YouTube Live class (global, chat & polls)!",
+    ana_hi: "TV/Radio = मोहल्ले का लाउडस्पीकर। Web-casting = YouTube Live क्लास!"
+  },
+
+  // ---------------- UNIT 2 ----------------
+  {
+    id: 9, unit: 2, ref: "Q12 ★", star: true,
+    q_en: "Which HTML snippet correctly creates a hyperlink?",
+    q_hi: "HTML में हाइपरलिंक (Hyperlink) बनाने का सही कोड कौन-सा है?",
+    opts_en: [
+      "<link src='https://example.com'>Visit</link>",
+      "<a href='https://www.example.com'>Visit</a>",
+      "<href='https://example.com'>Visit</href>",
+      "<url>https://example.com</url>"
+    ],
+    opts_hi: [
+      "<link src='https://example.com'>Visit</link>",
+      "<a href='https://www.example.com'>Visit</a>",
+      "<href='https://example.com'>Visit</href>",
+      "<url>https://example.com</url>"
+    ],
+    ans: 1,
+    exp_en: "Hyperlinks use the anchor tag <a> with the href attribute pointing to the destination.",
+    exp_hi: "हाइपरलिंक के लिए anchor टैग <a> और href एट्रीब्यूट यूज़ होता है।",
+    ana_en: "4 magic doors: External (other site), Internal (same site), Bookmark (#id on same page), Mailto (opens email)!",
+    ana_hi: "4 जादुई दरवाज़े: External, Internal, Bookmark (#id) और Mailto!",
+    code: "<a href=\"https://www.example.com\">Visit</a>"
+  },
+  {
+    id: 10, unit: 2, ref: "Q13 ★", star: true,
+    q_en: "What are the three types of lists in HTML?",
+    q_hi: "HTML में लिस्ट के तीन मुख्य प्रकार कौन-से हैं?",
+    opts_en: [
+      "<ol>, <ul>, and <dl>",
+      "<h1>, <p>, and <div>",
+      "<table>, <tr>, and <td>",
+      "<num>, <bul>, and <def>"
+    ],
+    opts_hi: [
+      "<ol>, <ul> और <dl>",
+      "<h1>, <p> और <div>",
+      "<table>, <tr> और <td>",
+      "<num>, <bul> और <def>"
+    ],
+    ans: 0,
+    exp_en: "HTML supports Ordered lists (<ol>), Unordered lists (<ul>), and Description lists (<dl> with <dt> and <dd>).",
+    exp_hi: "Ordered (<ol>), Unordered (<ul>) और Description (<dl> जिसमें <dt> व <dd> होते हैं)।",
+    ana_en: "<ol> = numbered recipe steps, <ul> = bulleted grocery list, <dl> = dictionary (term + meaning)!",
+    ana_hi: "<ol> = नंबर वाली सीढ़ी, <ul> = बुलेट वाली पर्ची, <dl> = डिक्शनरी!"
+  },
+  {
+    id: 11, unit: 2, ref: "Q15 ★", star: true,
+    q_en: "Highlight the exact difference between an HTML tag and an element.",
+    q_hi: "HTML Tag और Element में क्या सटीक अंतर है?",
+    opts_en: [
+      "There is no difference",
+      "A tag is just markup like <p>; an element is opening tag + content + closing tag like <p>Hello</p>",
+      "Elements are only used in CSS files",
+      "Tags can only hold images, elements hold text"
+    ],
+    opts_hi: [
+      "कोई अंतर नहीं है",
+      "Tag सिर्फ़ मार्कअप है जैसे <p>; Element में opening tag + content + closing tag (<p>Hello</p>) साथ होते हैं",
+      "Element सिर्फ़ CSS में होते हैं",
+      "Tag में सिर्फ़ फ़ोटो और Element में टेक्स्ट होता है"
+    ],
+    ans: 1,
+    exp_en: "A tag is the angle-bracket label (<p> or </p>), while an element includes the opening tag, content, and closing tag together.",
+    exp_hi: "Tag केवल लेबल है (<p>), जबकि Element पूरा पैक किया हुआ हिस्सा है (<p>Hello</p>)।",
+    ana_en: "Tag = empty box lid. Element = the full packed box with masala chai inside!",
+    ana_hi: "Tag = खाली डिब्बे का ढक्कन। Element = चाय से भरा पूरा पैक डिब्बा!"
+  },
+  {
+    id: 12, unit: 2, ref: "Q17", star: false,
+    q_en: "Why is the 'alt' attribute important inside an <img> tag?",
+    q_hi: "<img> टैग के अंदर 'alt' एट्रीब्यूट क्यों ज़रूरी है?",
+    opts_en: [
+      "It automatically downloads higher-resolution photos",
+      "It shows fallback text if the image fails to load and is read aloud by screen readers",
+      "It deletes the image when clicked",
+      "It changes the browser font to Arial"
+    ],
+    opts_hi: [
+      "ये अपने आप HD फ़ोटो डाउनलोड करता है",
+      "फ़ोटो न खुलने पर वैकल्पिक टेक्स्ट दिखाता है और स्क्रीन रीडर इसे बोलकर सुनाते हैं",
+      "क्लिक करने पर फ़ोटो डिलीट करता है",
+      "ब्राउज़र का फ़ॉन्ट Arial करता है"
+    ],
+    ans: 1,
+    exp_en: "The alt attribute improves accessibility for visually impaired users and displays text when an image cannot load.",
+    exp_hi: "नेट धीमा होने या फ़ोटो न मिलने पर alt टेक्स्ट दिखता है और accessibility बढ़ाता है।",
+    ana_en: "Like a waiter reading out the photo caption if the printed picture got smudged!",
+    ana_hi: "बिल्कुल उस कैप्शन जैसा जो फ़ोटो न दिखने पर पढ़कर सुना दिया जाए!",
+    code: "<img src=\"chai.jpg\" alt=\"Hot Masala Chai\" width=\"300\">"
+  },
+  {
+    id: 13, unit: 2, ref: "Q18 & Q14 ★", star: true,
+    q_en: "Which option correctly describes <br>, <hr>, and HTML comments?",
+    q_hi: "<br>, <hr> और HTML comment के बारे में सही विकल्प चुनें:",
+    opts_en: [
+      "<br> draws a line, <hr> breaks a line, // is a comment",
+      "<br> breaks a line, <hr> draws a horizontal line, <!-- --> is a hidden comment",
+      "All three draw borders around tables",
+      "<!-- --> shows highlighted text in the browser"
+    ],
+    opts_hi: [
+      "<br> लाइन खींचता है, <hr> लाइन तोड़ता है, // कमेंट है",
+      "<br> लाइन ब्रेक करता है, <hr> आड़ी रेखा खींचता है, <!-- --> छिपा हुआ कमेंट है",
+      "तीनों टेबल का बॉर्डर बनाते हैं",
+      "<!-- --> स्क्रीन पर हाइलाइटेड टेक्स्ट दिखाता है"
+    ],
+    ans: 1,
+    exp_en: "<br> creates a line break, <hr> inserts a horizontal rule to separate topics, and <!-- comment --> is ignored by the browser.",
+    exp_hi: "<br> से अगली लाइन आती है, <hr> आड़ी दीवार/लकीर खींचता है, और <!-- --> ब्राउज़र नहीं दिखाता।",
+    ana_en: "<!-- --> is the mason's secret note written behind the wall—customers never see it!",
+    ana_hi: "<!-- --> मिस्त्री का गुप्त नोट है जो दीवार के पीछे रहता है — ग्राहक को नहीं दिखता!"
+  },
+  {
+    id: 14, unit: 2, ref: "Q21", star: false,
+    q_en: "How does a Static website differ from a Dynamic website?",
+    q_hi: "Static और Dynamic वेबसाइट में क्या अंतर है?",
+    opts_en: [
+      "Static changes for each user; Dynamic is always fixed",
+      "Static shows the same fixed HTML/CSS content to everyone; Dynamic generates content using user/database & scripts",
+      "Static requires Python and SQL; Dynamic uses only text files",
+      "Static websites cannot open in Chrome"
+    ],
+    opts_hi: [
+      "Static हर यूज़र के लिए बदलती है; Dynamic फिक्स्ड रहती है",
+      "Static सबको एक जैसा फिक्स्ड कंटेंट दिखाती है; Dynamic यूज़र/डेटाबेस व स्क्रिप्ट से कंटेंट बदलती है",
+      "Static में Python/SQL चाहिए",
+      "Static वेबसाइट Chrome में नहीं खुलती"
+    ],
+    ans: 1,
+    exp_en: "Static sites serve fixed files (HTML/CSS). Dynamic sites generate personalized content using server/client scripts and databases.",
+    exp_hi: "Static साइट सबको वही पेज दिखाती है। Dynamic साइट यूज़र और डेटाबेस के हिसाब से नया कंटेंट बनाती है।",
+    ana_en: "Static = printed paper menu card. Dynamic = Zomato app showing your city, cart & offers!",
+    ana_hi: "Static = छपा हुआ मेन्यू कार्ड। Dynamic = Zomato ऐप (हर यूज़र को अलग शहर व ऑफर)!"
+  },
+  {
+    id: 15, unit: 2, ref: "Q23 & Q54", star: false,
+    q_en: "Which tags replace obsolete <frameset>/<frame> in HTML5, and create clickable regions on an image?",
+    q_hi: "HTML5 में पुराने <frameset> की जगह क्या आया है और Image Map कैसे बनता है?",
+    opts_en: [
+      "<iframe> embeds a page; <map> + <area> with usemap creates clickable image areas",
+      "<window> embeds a page; <click> creates image maps",
+      "<frame2> embeds a page; <img> alone creates image maps",
+      "Both features were completely removed from HTML"
+    ],
+    opts_hi: [
+      "<iframe> पेज एम्बेड करता है; <map> + <area> (usemap) से क्लिकेबल इलाके बनते हैं",
+      "<window> पेज एम्बेड करता है; <click> से इमेज मैप बनता है",
+      "<frame2> और सिर्फ़ <img>",
+      "दोनों HTML से हमेशा के लिए हटा दिए गए"
+    ],
+    ans: 0,
+    exp_en: "<frameset>/<frame> are obsolete in HTML5; use <iframe> to embed pages. Image maps use <map>, <area shape='rect|circle|poly'>, and usemap='#name'.",
+    exp_hi: "HTML5 में <frameset> पुराना हो चुका है, अब <iframe> चलता है। Image Mapping के लिए <map>, <area> और usemap='#m' लगता है।",
+    ana_en: "<iframe> = mini TV screen inside a big TV. Image map = clicking Delhi or Mumbai on an India map!",
+    ana_hi: "<iframe> = टीवी के अंदर छोटी स्क्रीन। Image Map = भारत के नक्शे पर शहर-वार क्लिक!"
+  },
+
+  // ---------------- UNIT 3 ----------------
+  {
+    id: 16, unit: 3, ref: "Q24 & Q26 ★", star: true,
+    q_en: "What is the HTML5 DOCTYPE declaration, and what does it do?",
+    q_hi: "HTML5 में DOCTYPE डिक्लेरेशन क्या है और ये क्या करता है?",
+    opts_en: [
+      "<!DOCTYPE html4-strict> — loads Flash plugins",
+      "<!DOCTYPE html> — tells the browser to render in standards mode",
+      "<html version='5'> — encrypts the webpage",
+      "<!HTML5 START> — adds CSS styles automatically"
+    ],
+    opts_hi: [
+      "<!DOCTYPE html4-strict> — Flash लोड करता है",
+      "<!DOCTYPE html> — ब्राउज़र को Standards Mode में चलाने को कहता है",
+      "<html version='5'> — पेज एन्क्रिप्ट करता है",
+      "<!HTML5 START> — CSS अपने आप जोड़ता है"
+    ],
+    ans: 1,
+    exp_en: "HTML5 simplified the long HTML4 doctype into the short <!DOCTYPE html>, instructing browsers to use modern standards mode.",
+    exp_hi: "HTML5 ने लंबे DOCTYPE को छोटा <!DOCTYPE html> बना दिया, जो ब्राउज़र को Standards Mode में चलाने को कहता है।",
+    ana_en: "Like flipping the modern 'Smartphone Mode' switch at the very top of your file!",
+    ana_hi: "फ़ाइल के सबसे ऊपर 'मॉडर्न स्मार्टफ़ोन मोड' ऑन करने का छोटा बटन!"
+  },
+  {
+    id: 17, unit: 3, ref: "Q61 ★", star: true,
+    q_en: "What is the best distinction between <section>, <article>, and <div>?",
+    q_hi: "<section>, <article> और <div> में सबसे सही अंतर क्या है?",
+    opts_en: [
+      "<section> = group of related content; <article> = self-contained post/story; <div> = generic non-semantic box for styling",
+      "<div> is semantic; <article> has zero meaning",
+      "<article> can only hold images; <section> holds CSS",
+      "All three are identical in meaning"
+    ],
+    opts_hi: [
+      "<section> = संबंधित कंटेंट का समूह; <article> = अकेले पूरी कहानी; <div> = बिना अर्थ वाला सादा डिब्बा (स्टाइलिंग)",
+      "<div> सेमैंटिक है; <article> का कोई अर्थ नहीं",
+      "<article> में सिर्फ़ फ़ोटो आती है",
+      "तीनों का बिल्कुल एक ही मतलब है"
+    ],
+    ans: 0,
+    exp_en: "Semantic elements explain their meaning to search engines and screen readers. <div> is purely a generic container for styling/layout.",
+    exp_hi: "Semantic टैग अपना अर्थ खुद बताते हैं (SEO व Screen Reader के लिए अच्छा), जबकि <div> केवल स्टाइलिंग का साधारण कंटेनर है।",
+    ana_en: "<section> = a book chapter ('Latest News'), <article> = a standalone news story, <div> = a plain unmarked cardboard box!",
+    ana_hi: "<section> = किताब का चैप्टर, <article> = एक पूरी कहानी, <div> = बिना नाम का गत्ते का डिब्बा!"
+  },
+  {
+    id: 18, unit: 3, ref: "Q25 ★", star: true,
+    q_en: "Inside an HTML <form>, what do the 'action' and 'method' attributes control?",
+    q_hi: "HTML <form> में 'action' और 'method' एट्रीब्यूट क्या कंट्रोल करते हैं?",
+    opts_en: [
+      "action = button color; method = font size",
+      "action = URL where data is sent; method = how it is sent (get or post)",
+      "action = database password; method = email address",
+      "action = image width; method = page title"
+    ],
+    opts_hi: [
+      "action = बटन का रंग; method = फ़ॉन्ट साइज़",
+      "action = डेटा किस URL पर जाएगा; method = कैसे जाएगा (get या post)",
+      "action = पासवर्ड; method = ईमेल",
+      "action = फ़ोटो की चौड़ाई; method = टाइटल"
+    ],
+    ans: 1,
+    exp_en: "action specifies the destination URL, while method defines the HTTP verb—GET (visible in URL) or POST (sent in request body).",
+    exp_hi: "action बताता है डेटा किस पते पर जमा हो, और method बताता है GET (खुले में) या POST (बंद लिफ़ाफ़े में) से जाए।",
+    ana_en: "action = which Chai Junction counter receives your membership form. method = open slip (GET) vs sealed envelope (POST)!",
+    ana_hi: "action = किस काउंटर पर फ़ॉर्म जमा होगा। method = खुला पर्चा (GET) या बंद लिफ़ाफ़ा (POST)!",
+    code: "<form action=\"/submit\" method=\"post\">\n  <input type=\"email\" required>\n</form>"
+  },
+  {
+    id: 19, unit: 3, ref: "Q30 ★", star: true,
+    q_en: "How do you embed audio or video natively in HTML5 with play/pause buttons?",
+    q_hi: "HTML5 में बिना Flash के Play/Pause बटन के साथ Audio/Video कैसे जोड़ते हैं?",
+    opts_en: [
+      "Use <flash src='song.mp3'>",
+      "Use <audio controls><source src='a.mp3' type='audio/mpeg'></audio> or <video controls>",
+      "Use <img play='true' src='v.mp4'>",
+      "Use <music> only with Java plugins"
+    ],
+    opts_hi: [
+      "<flash src='song.mp3'> लिखकर",
+      "<audio controls><source src='a.mp3' type='audio/mpeg'></audio> या <video controls>",
+      "<img play='true' src='v.mp4'> लिखकर",
+      "Java प्लग-इन के साथ <music>"
+    ],
+    ans: 1,
+    exp_en: "HTML5 eliminated Flash plug-ins. <source> names the file/type and the 'controls' attribute displays built-in play/pause controls.",
+    exp_hi: "HTML5 ने Flash की ज़रूरत ख़त्म की। <source> फ़ाइल का नाम देता है और controls बटन दिखाता है।",
+    ana_en: "Your café upgraded from a cassette player needing extra adapters to a sleek built-in Bluetooth speaker!",
+    ana_hi: "बाहरी एडॉप्टर वाले पुराने टेप से सीधे बिल्ट-इन स्मार्ट म्यूज़िक सिस्टम!"
+  },
+  {
+    id: 20, unit: 3, ref: "Q28 & Q63", star: false,
+    q_en: "What is required to draw graphics or bar charts on an HTML5 <canvas> element?",
+    q_hi: "HTML5 <canvas> पर ड्राइंग या बार चार्ट बनाने के लिए क्या ज़रूरी होता है?",
+    opts_en: ["Only CSS borders", "JavaScript (e.g., getContext('2d'))", "An <iframe> pointing to Paint", "Flash plug-in"],
+    opts_hi: ["सिर्फ़ CSS बॉर्डर", "JavaScript (जैसे getContext('2d'))", "Paint का <iframe>", "Flash प्लग-इन"],
+    ans: 1,
+    exp_en: "<canvas> is just a blank drawing surface; JavaScript draws shapes, graphs, and charts on it using its 2D context.",
+    exp_hi: "<canvas> सिर्फ़ खाली ड्राइंग बोर्ड है; JavaScript से उस पर शेप्स व चार्ट बनाए जाते हैं।",
+    ana_en: "Canvas = empty whiteboard at Chai Junction. JavaScript = the artist holding the marker pen!",
+    ana_hi: "Canvas = खाली बोर्ड। JavaScript = मार्कर पकड़े हुए कलाकार!"
+  },
+  {
+    id: 21, unit: 3, ref: "Q32 & Q65 ★", star: true,
+    q_en: "What is the key difference between localStorage and sessionStorage?",
+    q_hi: "localStorage और sessionStorage में मुख्य अंतर क्या है?",
+    opts_en: [
+      "localStorage clears on tab close; sessionStorage lasts forever",
+      "localStorage persists after closing the browser (shared across tabs); sessionStorage clears when the tab closes",
+      "localStorage stores videos; sessionStorage stores images",
+      "Both require an internet connection to save data"
+    ],
+    opts_hi: [
+      "localStorage टैब बंद होते ही साफ़ होता है",
+      "localStorage ब्राउज़र बंद होने पर भी डेटा रखता है; sessionStorage टैब बंद होते ही साफ़ हो जाता है",
+      "localStorage वीडियो रखता है और sessionStorage फ़ोटो",
+      "दोनों के लिए हमेशा इंटरनेट ज़रूरी है"
+    ],
+    ans: 1,
+    exp_en: "Both store ~5 MB of key-value strings per site. Objects are saved using JSON.stringify() and read back with JSON.parse().",
+    exp_hi: "दोनों लगभग 5 MB तक key-value strings सेव करते हैं। Objects के लिए JSON.stringify() / JSON.parse() यूज़ होता है।",
+    ana_en: "localStorage = your permanent home wardrobe (keeps your dark theme!). sessionStorage = a temporary hotel locker cleared on checkout!",
+    ana_hi: "localStorage = घर की पक्की अलमारी। sessionStorage = होटल का अस्थायी लॉकर (टैब बंद = सब साफ़)!",
+    code: "localStorage.setItem(\"name\", \"Ravi\");\nsessionStorage.setItem(\"city\", \"Ambala\");"
+  },
+  {
+    id: 22, unit: 3, ref: "Q66", star: false,
+    q_en: "Which HTML5 API finds the user's latitude and longitude (with permission)?",
+    q_hi: "कौन-सा HTML5 API अनुमति लेकर यूज़र की लोकेशन (Latitude/Longitude) बताता है?",
+    opts_en: ["Drag and Drop API", "Geolocation API", "History API", "Border API"],
+    opts_hi: ["Drag and Drop API", "Geolocation API", "History API", "Border API"],
+    ans: 1,
+    exp_en: "navigator.geolocation.getCurrentPosition() retrieves user coordinates only after the user grants permission.",
+    exp_hi: "Geolocation API (navigator.geolocation) परमिशन मिलने पर यूज़र की असली लोकेशन देता है।",
+    ana_en: "A built-in GPS compass that helps locate the nearest Chai Junction branch!",
+    ana_hi: "फ़ोन का इन-बिल्ट GPS कम्पास जो नज़दीकी चाय जंक्शन ब्रांच ढूंढता है!"
+  },
+
+  // ---------------- UNIT 4 ----------------
+  {
+    id: 23, unit: 4, ref: "Q33 ★", star: true,
+    q_en: "Which of these lists popular CSS frameworks?",
+    q_hi: "इनमें से कौन-सा लोकप्रिय CSS फ्रेमवर्क का सही समूह है?",
+    opts_en: [
+      "Bootstrap, Tailwind CSS, Foundation, Bulma",
+      "Apache, Nginx, MySQL, MongoDB",
+      "HTML4, Flash, FTP, SMTP",
+      "Chrome, Safari, Opera, Edge"
+    ],
+    opts_hi: [
+      "Bootstrap, Tailwind CSS, Foundation, Bulma",
+      "Apache, Nginx, MySQL, MongoDB",
+      "HTML4, Flash, FTP, SMTP",
+      "Chrome, Safari, Opera, Edge"
+    ],
+    ans: 0,
+    exp_en: "CSS frameworks provide ready-made styling classes, grids, and responsive components so you build faster.",
+    exp_hi: "CSS Frameworks पहले से तैयार बटन, ग्रिड और रेस्पॉन्सिव डिज़ाइन देते हैं।",
+    ana_en: "Instead of sawing wood to build every chair from scratch, buy a readymade furniture set!",
+    ana_hi: "हर कुर्सी खुद न बनाकर रेडीमेड फर्नीचर सेट ले आना!"
+  },
+  {
+    id: 24, unit: 4, ref: "Q35 ★", star: true,
+    q_en: "What does `margin: 40px 100px 120px 80px;` signify?",
+    q_hi: "`margin: 40px 100px 120px 80px;` का सही मतलब क्या है?",
+    opts_en: [
+      "Left=40, Top=100, Right=120, Bottom=80",
+      "Top=40px, Right=100px, Bottom=120px, Left=80px (clockwise)",
+      "Top=40px, Bottom=100px, Left=120px, Right=80px",
+      "Width=40px, Height=100px, Padding=120px, Border=80px"
+    ],
+    opts_hi: [
+      "Left=40, Top=100, Right=120, Bottom=80",
+      "Top=40px, Right=100px, Bottom=120px, Left=80px (घड़ी की दिशा में)",
+      "Top=40px, Bottom=100px, Left=120px, Right=80px",
+      "Width=40, Height=100, Padding=120, Border=80"
+    ],
+    ans: 1,
+    exp_en: "4-value margin shorthand always goes clockwise starting from the top: Top, Right, Bottom, Left.",
+    exp_hi: "चार वैल्यू वाला margin हमेशा घड़ी की सुई की तरह चलता है: Top → Right → Bottom → Left।",
+    ana_en: "Just remember the word TRouBLe: T(12 o'clock) → R(3) → B(6) → L(9)!",
+    ana_hi: "घड़ी की सुई और TRouBLe शब्द याद रखो: Top(12) → Right(3) → Bottom(6) → Left(9)!"
+  },
+  {
+    id: 25, unit: 4, ref: "Q41 & Q67 ★", star: true,
+    q_en: "Which are the three ways to apply CSS to a webpage?",
+    q_hi: "वेबपेज पर CSS लगाने के तीन तरीके कौन-से हैं?",
+    opts_en: [
+      "Static, Dynamic, and Semantic",
+      "Inline (style attr), Internal/Embedded (<style> in head), and External (.css via <link>)",
+      "Header, Body, and Footer",
+      "Top, Middle, and Bottom"
+    ],
+    opts_hi: [
+      "Static, Dynamic और Semantic",
+      "Inline (style attr), Internal (<style> head में), और External (.css <link> से)",
+      "Header, Body और Footer",
+      "Top, Middle और Bottom"
+    ],
+    ans: 1,
+    exp_en: "External CSS is best for styling many pages from a single file; Internal styles one page; Inline styles one element.",
+    exp_hi: "Inline एक टैग को, Internal एक पेज को, और External एक फ़ाइल से सैकड़ों पेजों को स्टाइल करता है।",
+    ana_en: "Inline = painting one chair. Internal = painting one room. External = one master theme book for the whole hotel!",
+    ana_hi: "Inline = एक कुर्सी रंगना। Internal = एक कमरा। External = पूरे होटल की मास्टर थीम बुक!"
+  },
+  {
+    id: 26, unit: 4, ref: "Q37 & Q68 ★", star: true,
+    q_en: "Given `<p id='intro' class='note'>Text</p>`, with `p {color:black;}`, `.note {color:green;}`, `#intro {color:blue;}`, what color wins?",
+    q_hi: "`<p id='intro' class='note'>` पर p=black, .note=green, #intro=blue में कौन-सा रंग जीतेगा?",
+    opts_en: ["Black (element 0,0,0,1)", "Green (class 0,0,1,0)", "Blue (ID 0,1,0,0)", "Red (browser default)"],
+    opts_hi: ["Black (element 0,0,0,1)", "Green (class 0,0,1,0)", "Blue (ID 0,1,0,0)", "Red (डिफ़ॉल्ट)"],
+    ans: 2,
+    exp_en: "Specificity hierarchy: Inline (1,0,0,0) > ID (0,1,0,0) > Class (0,0,1,0) > Element (0,0,0,1). !important overrides normal rules.",
+    exp_hi: "ताक़त की सीढ़ी: Inline > ID (#) > Class (.) > Element। और !important सबको हरा देता है!",
+    ana_en: "Class = school uniform (shared). ID = Aadhaar card (unique, higher rank!). Inline = the Boss!",
+    ana_hi: "Class = स्कूल यूनिफॉर्म (कई पर)। ID = आधार कार्ड (अकेला व ज़्यादा ताक़तवर)। Inline = बॉस!"
+  },
+  {
+    id: 27, unit: 4, ref: "Q42", star: false,
+    q_en: "List the CSS Box Model layers from INSIDE to OUTSIDE.",
+    q_hi: "CSS Box Model की परतें अंदर से बाहर (Inside to Outside) सही क्रम में कौन-सी हैं?",
+    opts_en: [
+      "Margin → Border → Padding → Content",
+      "Content → Padding → Border → Margin",
+      "Border → Content → Margin → Padding",
+      "Padding → Margin → Content → Border"
+    ],
+    opts_hi: [
+      "Margin → Border → Padding → Content",
+      "Content → Padding → Border → Margin",
+      "Border → Content → Margin → Padding",
+      "Padding → Margin → Content → Border"
+    ],
+    ans: 1,
+    exp_en: "Every HTML element is a rectangular box consisting of Content (innermost), Padding, Border, and Margin (outermost).",
+    exp_hi: "हर HTML एलिमेंट अंदर से बाहर इन 4 परतों से बना बॉक्स है: Content → Padding → Border → Margin।",
+    ana_en: "Gift box! Content = actual gift, Padding = bubble wrap cushion, Border = box wall, Margin = gap from the next box!",
+    ana_hi: "गिफ्ट बॉक्स! Content = असली गिफ्ट, Padding = फोम गद्दी, Border = दीवार, Margin = दूसरे बॉक्स से दूरी!"
+  },
+  {
+    id: 28, unit: 4, ref: "Q39 & Q71", star: false,
+    q_en: "Which CSS property removes list bullets, and which `position` keeps an element fixed while scrolling?",
+    q_hi: "लिस्ट के बुलेट कौन हटाता है, और स्क्रॉल करने पर भी कौन-सी `position` स्क्रीन पर चिपकी रहती है?",
+    opts_en: [
+      "bullet: off; and position: static;",
+      "list-style-type: none; and position: fixed;",
+      "list-remove: true; and position: relative;",
+      "display: none; and float: center;"
+    ],
+    opts_hi: [
+      "bullet: off; और position: static;",
+      "list-style-type: none; और position: fixed;",
+      "list-remove: true; और position: relative;",
+      "display: none; और float: center;"
+    ],
+    ans: 1,
+    exp_en: "list-style-type: none; removes list markers. position: fixed; pins an element to the viewport during scrolling (sticky scrolls first, then sticks).",
+    exp_hi: "list-style-type: none; बुलेट गायब करता है। position: fixed; स्क्रॉल पर भी जगह नहीं छोड़ता (sticky पहले स्क्रॉल होकर फिर चिपकता है)।",
+    ana_en: "Like a floating 'Order Chai' button glued to the corner of your screen!",
+    ana_hi: "स्क्रीन के कोने पर चिपका हुआ 'Order Chai' बटन!"
+  }
+];
+
+let state = {
+  lang: 'en', // 'en' or 'hi'
+  mode: 'quiz',
+  unit: 'all',
+  xp: 0,
+  streak: 0,
+  idx: 0,
+  answered: false,
+  correct: 0,
+  attempted: 0,
+  missedIds: [],
+  unitStats: {},
+  pool: [],
+  fcIdx: 0,
+  mastered: new Set(),
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem('chai_quiz_v1') || '{}');
+  if (saved.xp) state.xp = saved.xp;
+  if (Array.isArray(saved.mastered)) state.mastered = new Set(saved.mastered);
+} catch (e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem('chai_quiz_v1', JSON.stringify({
+      xp: state.xp,
+      mastered: Array.from(state.mastered)
+    }));
+  } catch (e) {}
+}
+
+function getFilteredPool() {
+  if (state.unit === 'all') return QUESTIONS.slice();
+  if (state.unit === 'star') return QUESTIONS.filter(q => q.star);
+  return QUESTIONS.filter(q => String(q.unit) === String(state.unit));
+}
+
+function updateHUD() {
+  document.getElementById('hud-streak').textContent = `🔥 ${state.streak}`;
+  document.getElementById('hud-xp').textContent = `⭐ ${state.xp} XP`;
+  document.getElementById('lang-toggle').textContent = state.lang === 'hi' ? '🌐 English' : '🌐 हिन्दी';
+  document.getElementById('app-title').textContent = state.lang === 'hi'
+    ? 'वेब टेक्नोलॉजीज इंटरएक्टिव क्विज़'
+    : 'Web Technologies Interactive Quiz';
+  document.getElementById('app-subtitle').textContent = state.lang === 'hi'
+    ? 'चाय जंक्शन उदाहरणों के साथ हर कठिन शब्द, फ्लैशकार्ड और लाइव CSS लैब!'
+    : 'Learn every complex term with Hindi/English analogies, flashcards & live CSS labs.';
+}
+
+function styleNav() {
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    const active = btn.dataset.mode === state.mode;
+    btn.className = `mode-btn shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer ${
+      active
+        ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+        : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:opacity-90'
+    }`;
+  });
+  document.querySelectorAll('.unit-btn').forEach(btn => {
+    const active = btn.dataset.unit === state.unit;
+    btn.className = `unit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+      active
+        ? 'bg-[var(--accent)] text-[var(--foreground)] border-[var(--primary)]'
+        : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:opacity-90'
+    }`;
+  });
+}
+
+function switchMode(mode) {
+  state.mode = mode;
+  document.getElementById('panel-quiz').classList.toggle('hidden', mode !== 'quiz');
+  document.getElementById('panel-flash').classList.toggle('hidden', mode !== 'flash');
+  document.getElementById('panel-labs').classList.toggle('hidden', mode !== 'labs');
+  document.getElementById('filter-bar').classList.toggle('hidden', mode === 'labs');
+  styleNav();
+  if (mode === 'flash') renderFlashcard();
+  if (mode === 'quiz') renderQuestion();
+}
+
+function startQuiz(customPool) {
+  state.pool = customPool || getFilteredPool();
+  state.idx = 0;
+  state.correct = 0;
+  state.attempted = 0;
+  state.missedIds = [];
+  state.unitStats = {};
+  state.answered = false;
+  document.getElementById('quiz-body').classList.remove('hidden');
+  document.getElementById('quiz-summary').classList.add('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (!state.pool.length) state.pool = getFilteredPool();
+  if (state.idx >= state.pool.length) { showSummary(); return; }
+  const q = state.pool[state.idx];
+  const hi = state.lang === 'hi';
+  state.answered = false;
+
+  document.getElementById('q-meta').textContent = `${hi ? 'प्रश्न' : 'Question'} ${state.idx + 1} / ${state.pool.length}`;
+  document.getElementById('q-score').textContent = `${hi ? 'स्कोर' : 'Score'}: ${state.correct} / ${state.attempted}`;
+  document.getElementById('q-progress').style.width = `${Math.max(4, ((state.idx) / state.pool.length) * 100)}%`;
+
+  document.getElementById('q-unit-badge').textContent = `Unit ${q.unit}`;
+  document.getElementById('q-star-badge').classList.toggle('hidden', !q.star);
+  document.getElementById('q-qref').textContent = q.ref;
+  document.getElementById('q-text').textContent = hi ? q.q_hi : q.q_en;
+
+  const qCodeEl = document.getElementById('q-code');
+  qCodeEl.classList.add('hidden');
+
+  const optsWrap = document.getElementById('q-options');
+  optsWrap.innerHTML = '';
+  const opts = hi ? q.opts_hi : q.opts_en;
+  opts.forEach((optText, i) => {
+    const b = document.createElement('button');
+    b.dataset.idx = i;
+    b.className = 'opt-btn w-full text-left p-3.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-medium flex items-start gap-3 hover:border-[var(--primary)] transition cursor-pointer';
+    b.innerHTML = `<span class="shrink-0 w-6 h-6 rounded-full border border-[var(--border)] flex items-center justify-center text-xs font-bold">${i + 1}</span><span class="leading-snug">${escapeHtml(optText)}</span>`;
+    b.addEventListener('click', () => selectAnswer(i));
+    optsWrap.appendChild(b);
+  });
+
+  document.getElementById('q-feedback').classList.add('hidden');
+  document.getElementById('q-next-btn').classList.add('hidden');
+  document.getElementById('q-hint-box').classList.add('hidden');
+  document.getElementById('q-hint-btn').classList.remove('hidden');
+  document.getElementById('q-hint-btn').textContent = hi ? '💡 हिंट देखें (Analogy)' : '💡 Show Analogy Hint';
+}
+
+function selectAnswer(choice) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = state.pool[state.idx];
+  const hi = state.lang === 'hi';
+  const ok = choice === q.ans;
+  state.attempted += 1;
+
+  if (!state.unitStats[q.unit]) state.unitStats[q.unit] = { c: 0, t: 0 };
+  state.unitStats[q.unit].t += 1;
+
+  if (ok) {
+    state.correct += 1;
+    state.unitStats[q.unit].c += 1;
+    state.streak += 1;
+    state.xp += 10 + (state.streak >= 3 ? 5 : 0);
+  } else {
+    state.streak = 0;
+    state.missedIds.push(q.id);
+  }
+  saveState();
+  updateHUD();
+
+  document.querySelectorAll('.opt-btn').forEach(btn => {
+    const i = Number(btn.dataset.idx);
+    btn.disabled = true;
+    btn.classList.remove('hover:border-[var(--primary)]', 'cursor-pointer');
+    if (i === q.ans) {
+      btn.style.borderColor = 'var(--success)';
+      btn.style.backgroundColor = 'color-mix(in srgb, var(--success) 16%, transparent)';
+    } else if (i === choice && !ok) {
+      btn.style.borderColor = 'var(--error)';
+      btn.style.backgroundColor = 'color-mix(in srgb, var(--error) 16%, transparent)';
+    } else {
+      btn.style.opacity = '0.55';
+    }
+  });
+
+  const fb = document.getElementById('q-feedback');
+  fb.classList.remove('hidden');
+  fb.style.borderColor = ok ? 'var(--success)' : 'var(--error)';
+  fb.style.backgroundColor = ok
+    ? 'color-mix(in srgb, var(--success) 10%, transparent)'
+    : 'color-mix(in srgb, var(--error) 10%, transparent)';
+
+  document.getElementById('fb-title').textContent = ok
+    ? (hi ? '✅ बिल्कुल सही! शाबाश!' : '✅ Correct! Great job!')
+    : (hi ? '❌ कोई बात नहीं — ये याद रखो:' : '❌ Not quite — remember this:');
+  document.getElementById('fb-explain').textContent = hi ? q.exp_hi : q.exp_en;
+  document.getElementById('fb-analogy').textContent = hi ? q.ana_hi : q.ana_en;
+
+  const fbCode = document.getElementById('fb-code');
+  if (q.code) {
+    fbCode.querySelector('code').textContent = q.code;
+    fbCode.classList.remove('hidden');
+  } else {
+    fbCode.classList.add('hidden');
+  }
+
+  document.getElementById('q-hint-btn').classList.add('hidden');
+  document.getElementById('q-hint-box').classList.add('hidden');
+  const nextBtn = document.getElementById('q-next-btn');
+  nextBtn.textContent = (state.idx + 1 >= state.pool.length)
+    ? (hi ? 'परिणाम देखें 🏆' : 'See Results 🏆')
+    : (hi ? 'अगला प्रश्न →' : 'Next Question →');
+  nextBtn.classList.remove('hidden');
+  document.getElementById('q-score').textContent = `${hi ? 'स्कोर' : 'Score'}: ${state.correct} / ${state.attempted}`;
+  document.getElementById('q-progress').style.width = `${((state.idx + 1) / state.pool.length) * 100}%`;
+}
+
+function showSummary() {
+  const hi = state.lang === 'hi';
+  document.getElementById('quiz-body').classList.add('hidden');
+  document.getElementById('quiz-summary').classList.remove('hidden');
+  const pct = Math.round((state.correct / Math.max(1, state.attempted)) * 100);
+  document.getElementById('sum-emoji').textContent = pct >= 85 ? '🏆' : pct >= 60 ? '🎉' : '💪';
+  document.getElementById('sum-title').textContent = `${state.correct} / ${state.attempted} (${pct}%)`;
+  document.getElementById('sum-subtitle').textContent = hi
+    ? (pct >= 80 ? 'बधाई हो! आपकी तैयारी शानदार है — एग्ज़ाम के लिए तैयार!' : 'अच्छी कोशिश! छूटे हुए प्रश्न दोहराएं और पक्का करें!')
+    : (pct >= 80 ? 'Chai Junction is thriving! You are exam-ready!' : 'Good effort! Review the missed analogies and try again.');
+
+  const wrap = document.getElementById('sum-units');
+  wrap.innerHTML = '';
+  [1, 2, 3, 4].forEach(u => {
+    const st = state.unitStats[u];
+    if (!st) return;
+    const upct = Math.round((st.c / st.t) * 100);
+    const card = document.createElement('div');
+    card.className = 'rounded-xl border border-[var(--border)] bg-[var(--content)] p-3';
+    card.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] font-semibold">Unit ${u}</div><div class="text-lg font-bold tabular-nums">${st.c}/${st.t}</div><div class="text-xs text-[var(--muted-foreground)]">${upct}%</div>`;
+    wrap.appendChild(card);
+  });
+
+  const retryBtn = document.getElementById('retry-wrong-btn');
+  retryBtn.classList.toggle('hidden', state.missedIds.length === 0);
+}
+
+// ---------- FLASHCARDS ----------
+function renderFlashcard() {
+  const pool = getFilteredPool();
+  if (!pool.length) return;
+  if (state.fcIdx >= pool.length) state.fcIdx = 0;
+  if (state.fcIdx < 0) state.fcIdx = pool.length - 1;
+  const q = pool[state.fcIdx];
+  const hi = state.lang === 'hi';
+
+  const card = document.getElementById('flip-card');
+  card.classList.remove('is-flipped');
+
+  document.getElementById('fc-counter').textContent = `Card ${state.fcIdx + 1} / ${pool.length}`;
+  const masteredCount = pool.filter(x => state.mastered.has(x.id)).length;
+  document.getElementById('fc-mastered').textContent = `✓ ${masteredCount} / ${pool.length} Mastered`;
+  document.getElementById('fc-unit').textContent = `Unit ${q.unit} • ${q.ref}`;
+  document.getElementById('fc-star').classList.toggle('hidden', !q.star);
+  document.getElementById('fc-front-q').textContent = hi ? q.q_hi : q.q_en;
+  document.getElementById('fc-back-ans').textContent = hi ? q.exp_hi : q.exp_en;
+  document.getElementById('fc-back-analogy').textContent = hi ? q.ana_hi : q.ana_en;
+
+  const codeEl = document.getElementById('fc-back-code');
+  if (q.code) {
+    codeEl.querySelector('code').textContent = q.code;
+    codeEl.classList.remove('hidden');
+  } else {
+    codeEl.classList.add('hidden');
+  }
+}
+
+// ---------- MINI LABS ----------
+function updateBoxModel() {
+  const pad = document.getElementById('s-pad').value;
+  const brd = document.getElementById('s-brd').value;
+  const mt = document.getElementById('s-mt').value;
+  const mr = document.getElementById('s-mr').value;
+  const mb = document.getElementById('s-mb').value;
+  const ml = document.getElementById('s-ml').value;
+
+  document.getElementById('v-pad').textContent = `${pad}px`;
+  document.getElementById('v-brd').textContent = `${brd}px`;
+  document.getElementById('v-mt').textContent = `${mt}px`;
+  document.getElementById('v-mr').textContent = `${mr}px`;
+  document.getElementById('v-mb').textContent = `${mb}px`;
+  document.getElementById('v-ml').textContent = `${ml}px`;
+
+  document.getElementById('bm-margin').style.padding = `${mt}px ${mr}px ${mb}px ${ml}px`;
+  document.getElementById('bm-border').style.borderWidth = `${brd}px`;
+  document.getElementById('bm-padding').style.padding = `${pad}px`;
+  document.getElementById('bm-margin-lbl').textContent = `margin: ${mt} ${mr} ${mb} ${ml}`;
+  document.getElementById('bm-code').textContent =
+`.chai-box {
+  padding: ${pad}px;
+  border: ${brd}px solid orange;
+  margin: ${mt}px ${mr}px ${mb}px ${ml}px;
+  /* Top  Right  Bottom  Left */
+}`;
+}
+
+const SPEC_RULES = [
+  { key: 'imp', label: 'p { color: #e11d48 !important; }', color: '#e11d48', score: 10000, tuple: '!important', active: false },
+  { key: 'inl', label: 'style="color: #7c3aed;" (Inline)', color: '#7c3aed', score: 1000, tuple: '(1,0,0,0)', active: false },
+  { key: 'id',  label: '#intro { color: #2563eb; } (ID)', color: '#2563eb', score: 100, tuple: '(0,1,0,0)', active: true },
+  { key: 'cls', label: '.note { color: #16a34a; } (Class)', color: '#16a34a', score: 10, tuple: '(0,0,1,0)', active: true },
+  { key: 'el',  label: 'p { color: #64748b; } (Element)', color: '#64748b', score: 1, tuple: '(0,0,0,1)', active: true },
+];
+
+function renderSpecLab() {
+  const wrap = document.getElementById('spec-toggles');
+  wrap.innerHTML = '';
+  SPEC_RULES.forEach(r => {
+    const lbl = document.createElement('label');
+    lbl.className = 'flex items-center justify-between gap-2 p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer';
+    lbl.innerHTML = `
+      <span class="flex items-center gap-2 min-w-0">
+        <input type="checkbox" ${r.active ? 'checked' : ''} class="accent-[var(--primary)]">
+        <code class="truncate">${escapeHtml(r.label)}</code>
+      </span>
+      <span class="shrink-0 font-mono font-bold px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${r.tuple}</span>
+    `;
+    lbl.querySelector('input').addEventListener('change', (e) => {
+      r.active = e.target.checked;
+      evalSpec();
+    });
+    wrap.appendChild(lbl);
+  });
+  evalSpec();
+}
+
+function evalSpec() {
+  const active = SPEC_RULES.filter(r => r.active).sort((a, b) => b.score - a.score);
+  const preview = document.getElementById('spec-preview');
+  const winner = document.getElementById('spec-winner');
+  if (!active.length) {
+    preview.style.color = '';
+    winner.textContent = 'Browser Default';
+  } else {
+    preview.style.color = active[0].color;
+    winner.textContent = `${active[0].tuple} — ${active[0].label.split(' ')[0]}`;
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ---------- EVENTS ----------
+document.getElementById('lang-toggle').addEventListener('click', () => {
+  state.lang = state.lang === 'en' ? 'hi' : 'en';
+  updateHUD();
+  if (state.mode === 'quiz') {
+    if (!document.getElementById('quiz-summary').classList.contains('hidden')) showSummary();
+    else renderQuestion();
+  }
+  if (state.mode === 'flash') renderFlashcard();
+});
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+});
+
+document.querySelectorAll('.unit-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.unit = btn.dataset.unit;
+    state.fcIdx = 0;
+    styleNav();
+    if (state.mode === 'quiz') startQuiz();
+    if (state.mode === 'flash') renderFlashcard();
+  });
+});
+
+document.getElementById('q-hint-btn').addEventListener('click', () => {
+  const q = state.pool[state.idx];
+  const hb = document.getElementById('q-hint-box');
+  hb.textContent = `☕ ${state.lang === 'hi' ? q.ana_hi : q.ana_en}`;
+  hb.classList.remove('hidden');
+});
+
+document.getElementById('q-next-btn').addEventListener('click', () => {
+  state.idx += 1;
+  renderQuestion();
+});
+
+document.getElementById('restart-quiz-btn').addEventListener('click', () => startQuiz());
+document.getElementById('retry-wrong-btn').addEventListener('click', () => {
+  const missed = QUESTIONS.filter(q => state.missedIds.includes(q.id));
+  startQuiz(missed);
+});
+
+document.getElementById('flip-card').addEventListener('click', () => {
+  document.getElementById('flip-card').classList.toggle('is-flipped');
+});
+document.getElementById('fc-prev').addEventListener('click', () => { state.fcIdx -= 1; renderFlashcard(); });
+document.getElementById('fc-next').addEventListener('click', () => { state.fcIdx += 1; renderFlashcard(); });
+document.getElementById('fc-know').addEventListener('click', () => {
+  const pool = getFilteredPool();
+  if (pool[state.fcIdx]) {
+    state.mastered.add(pool[state.fcIdx].id);
+    state.xp += 5;
+    saveState();
+    updateHUD();
+  }
+  state.fcIdx += 1;
+  renderFlashcard();
+});
+document.getElementById('fc-review').addEventListener('click', () => {
+  const pool = getFilteredPool();
+  if (pool[state.fcIdx]) {
+    state.mastered.delete(pool[state.fcIdx].id);
+    saveState();
+  }
+  state.fcIdx += 1;
+  renderFlashcard();
+});
+
+['s-pad', 's-brd', 's-mt', 's-mr', 's-mb', 's-ml'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateBoxModel);
+});
+document.getElementById('bm-preset').addEventListener('click', () => {
+  document.getElementById('s-mt').value = 10;
+  document.getElementById('s-mr').value = 25;
+  document.getElementById('s-mb').value = 30;
+  document.getElementById('s-ml').value = 20;
+  updateBoxModel();
+  document.getElementById('bm-code').textContent =
+`/* Exam Q35 (1:4 scaled preview) */
+margin: 40px 100px 120px 80px;
+/* Top=40px  Right=100px  Bottom=120px  Left=80px */`;
+});
+
+document.addEventListener('keydown', (e) => {
+  if (state.mode !== 'quiz') return;
+  if (!state.answered && ['1', '2', '3', '4'].includes(e.key)) {
+    selectAnswer(Number(e.key) - 1);
+  } else if (state.answered && e.key === 'Enter') {
+    state.idx += 1;
+    renderQuestion();
+  }
+});
+
+
+// Theme toggle (dark default / light toggle)
+const themeBtn = document.getElementById('theme-toggle');
+function applyTheme(t) {
+  document.documentElement.classList.toggle('light', t === 'light');
+  if (themeBtn) themeBtn.textContent = t === 'light' ? '🌙' : '☀️';
+}
+try {
+  const st = localStorage.getItem('chai_theme') || 'dark';
+  applyTheme(st);
+  themeBtn.addEventListener('click', () => {
+    const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+    applyTheme(next);
+    localStorage.setItem('chai_theme', next);
+  });
+} catch (e) {}
+
+// Init
+updateHUD();
+styleNav();
+startQuiz();
+updateBoxModel();
+renderSpecLab();
+</script>
+</body>
+</html>
